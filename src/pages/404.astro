@@ -1,0 +1,54 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Page not found — Davor Lucic" description="This page could not be found. Return to the portfolio or browse selected work.">
+  <header class="crt-header crt-inner">
+    <a class="wordmark" href="/">Davor Lucic</a>
+  </header>
+  <main>
+    <section class="crt-screen" aria-labelledby="error-title">
+      <div class="crt-backdrop" aria-hidden="true">
+        <img src="/media/dunes-poster.webp" width="1280" height="720" alt="" fetchpriority="high" />
+      </div>
+      <div class="crt-scrim" aria-hidden="true"></div>
+      <div class="crt-scan" aria-hidden="true"></div>
+      <div class="crt-glass" aria-hidden="true"></div>
+      <div class="crt-edge" aria-hidden="true"></div>
+      <div class="crt-hero crt-inner">
+        <div class="crt-copy">
+          <p class="crt-eyebrow">Error 404 / No signal</p>
+          <h1 id="error-title">Page not found.</h1>
+          <p class="crt-pending">This link may be out of date, or the address may have been mistyped.</p>
+          <div class="recovery-links">
+            <a class="crt-cta" href="/">Back to home</a>
+            <a class="work-link" href="/#work">Browse selected work <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .recovery-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem 1.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .recovery-links .crt-cta { margin-top: 0; }
+
+  .work-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-underline-offset: .3em;
+  }
+
+  .work-link:hover { color: #f2d5b6; }
+</style>
