@@ -5,31 +5,32 @@ import { TIP_RECIPIENT } from '../scripts/base-tip';
 const projects = [
   {
     name: 'monad-torrent', titleId: 'project-title', detailsId: 'project-details',
-    stack: 'Haskell / Brick', description: 'A two-person, one-semester Haskell project combining BitTorrent networking with a keyboard-driven terminal interface.',
+    stage: 'Collaborative project', description: 'A two-person Haskell BitTorrent client. I built the keyboard-driven terminal interface in Brick.',
     mediaUrl: '/media/library-silent.mp4', posterUrl: '/media/library-poster.webp',
-    caseUrl: '/work/monad-torrent/',
+    caseUrl: '/work/monad-torrent/', caseLabel: 'Read case study',
   },
   {
     name: 'devchain', titleId: 'project-title-devchain', detailsId: 'project-details-devchain',
-    stack: 'Rust / SHA-256', description: 'Early Rust blockchain study of proof-of-work blocks and transaction models.',
+    stage: 'Learning prototype', description: 'A Rust study of proof-of-work blocks and how to model blockchain transactions.',
     mediaUrl: '/media/settlement-silent.mp4', posterUrl: '/media/settlement-poster.webp',
-    caseUrl: '/work/devchain/',
+    caseUrl: '/work/devchain/', caseLabel: 'Read case study',
   },
   {
     name: 'Hydra', titleId: 'project-title-hydra', detailsId: 'project-details-hydra',
-    stack: 'Aave / concept', description: 'A concept for an Aave liquidation bot with planned Rust monitoring and Solidity execution.',
+    stage: 'Concept', description: 'A design for monitoring and simulating Aave liquidations before submitting a transaction.',
     mediaUrl: '/media/hydra-storm-silent.mp4', posterUrl: '/media/hydra-storm-poster.webp',
-    caseUrl: null,
+    caseUrl: '/work/hydra/', caseLabel: 'Explore concept',
   },
 ] as const;
 
 const contactEmail = 'd.lucic4@hotmail.com';
 const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
+const githubUrl = 'https://github.com/davorluc';
 ---
 
 <Layout
-  title=" Davor Lucic — Data, web & infrastructure"
-  description="Davor Lucic's portfolio: connecting data, web and infrastructure. Read the monad-torrent and devchain case studies, explore the Hydra concept, and get in touch by email or LinkedIn."
+  title="Davor Lucic — Systems, web & blockchain"
+  description="Davor Lucic's software engineering portfolio. Explore a Haskell terminal interface, a Rust blockchain prototype, and a technical design for an Aave liquidation bot."
 >
   <script is:inline>
     try {
@@ -64,11 +65,10 @@ const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
       <div class="crt-edge" aria-hidden="true"></div>
       <div class="crt-hero crt-inner">
         <div class="crt-copy">
-          <p class="crt-eyebrow crt-eyebrow-wide">Data engineering / Web development / DevOps</p>
-          <p class="crt-eyebrow crt-eyebrow-short">Data / Web / DevOps</p>
+          <p class="crt-eyebrow">Systems / Web / Blockchain</p>
           <h1 id="hero-title">I build across layers.</h1>
+          <p class="crt-deck">From terminal interfaces to blockchain systems, I like understanding how things work underneath.</p>
           <a class="crt-cta" href="#work">Explore portfolio <span aria-hidden="true">↓</span></a>
-          <p class="crt-pending">The Hydra concept case study is in preparation.</p>
         </div>
       </div>
       <p class="crt-status" role="status" aria-live="polite"></p>
@@ -82,10 +82,6 @@ const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
           <h2 id="work-title">Stories worth<br /><em>telling well.</em></h2>
         </div>
         <p>Real problems. Clear decisions. Outcomes that can be shared honestly.</p>
-      </div>
-      <div class="work-pending" role="note" aria-label="Case study publication status">
-        <p class="eyebrow">Case studies / Two available</p>
-        <p>Read the monad-torrent and devchain case studies. The Hydra concept is in preparation.</p>
       </div>
       <div class="project-grid">
         {projects.map((project) => (
@@ -101,13 +97,11 @@ const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
             <div class="project-glass" aria-hidden="true"></div>
             <button class="project-trigger" type="button" aria-controls={project.detailsId} aria-expanded="false" aria-label={`Show ${project.name} details`}></button>
             <div class="project-copy">
-              <p class="project-kicker">{project.stack}</p>
+              <p class="project-kicker">{project.stage}</p>
               <h3 id={project.titleId}>{project.name}</h3>
               <div class="project-details" id={project.detailsId}>
                 <p>{project.description}</p>
-                {project.caseUrl
-                  ? <a class="project-link" href={project.caseUrl}>Read case study <span aria-hidden="true">↗</span></a>
-                  : <span class="project-placeholder">Case study in preparation</span>}
+                <a class="project-link" href={project.caseUrl} aria-label={`${project.caseLabel}: ${project.name}`}>{project.caseLabel} <span aria-hidden="true">↗</span></a>
               </div>
             </div>
             <p class="project-status" role="status" aria-live="polite"></p>
@@ -117,8 +111,8 @@ const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
       </div>
     </section>
 
-    <section class="section container how" id="how-i-work" aria-labelledby="how-title">
-      <p class="eyebrow how-index">03 / How I work</p>
+    <section class="section container how" id="approach" aria-labelledby="how-title">
+      <p class="eyebrow how-index" id="how-i-work">03 / Approach</p>
       <div class="how-layout">
         <h2 id="how-title">Know the system.<br /><em>Then choose where to help.</em></h2>
         <div class="how-story">
@@ -162,30 +156,45 @@ const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
         </div>
         <p class="how-tradeoff"><strong>The trade-off:</strong> shortcuts keep actions direct, but users need to learn them. The footer points to <kbd>h</kbd> for this overview. With more actions, I’d keep common shortcuts and add a menu for discoverability.</p>
       </div>
+      <div class="how-details how-decisions" aria-labelledby="more-decisions-title">
+        <h3 class="eyebrow" id="more-decisions-title">More engineering decisions</h3>
+        <details name="how-decisions">
+          <summary><span><span class="how-detail-index">02 / devchain · Prototype</span>Account balances or transaction outputs?</span></summary>
+          <p>I started by thinking in account balances and switched to modelling inputs that reference previous outputs. It made the link between each spend and its source explicit in the types, but the prototype still doesn’t validate spends. <a href="/work/devchain/">Read the devchain case study</a></p>
+        </details>
+        <details name="how-decisions">
+          <summary><span><span class="how-detail-index">03 / Hydra · Concept</span>What belongs on-chain?</span></summary>
+          <p>Hydra’s design puts monitoring and simulation off-chain, so candidates can be rejected without a transaction. The on-chain contract would handle the steps that need to succeed together: liquidation, collateral swap, and flash loan repayment. <a href="/work/hydra/">Explore the Hydra concept</a></p>
+        </details>
+      </div>
     </section>
 
-    <section class="approach" id="approach" aria-labelledby="approach-title">
-      <div class="container approach-inner">
-        <div class="approach-statement">
-          <p class="eyebrow">04 / Approach</p>
-          <h2 id="approach-title">Follow the problem<br /><em>across layers.</em></h2>
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="container about-inner">
+        <div>
+          <p class="eyebrow">04 / About</p>
+          <h2 id="about-title">I like figuring out <em>why things don’t work.</em></h2>
         </div>
-        <div class="about-note" id="about">
-          <p class="eyebrow">05 / About</p>
-          <h3>What I'm working toward</h3>
-          <p>Placeholder Text.</p>
-          <p>I enjoy the problems that should work but don’t. Finding the gap between what I expected and what the system actually does is challenging in the best way. It’s why I keep learning, testing my assumptions, and digging until I understand the cause.</p>
+        <div class="about-note">
+          <p>I’m Davor, a developer interested in systems, blockchain, and the infrastructure behind them. I built a terminal interface in Haskell and used Rust to explore how blockchains model transactions. I’m working toward DeFi engineering.</p>
+          <p>I enjoy tracing the gap between what I expect a system to do and what it actually does. That’s part of what draws me to smart contracts: it matters that you understand what can fail before code goes live.</p>
+          <h3 class="eyebrow" id="currently-title">Currently</h3>
+          <dl class="about-current" aria-labelledby="currently-title">
+            <div><dt>Exploring</dt><dd>DeFi lending and liquidations</dd></div>
+            <div><dt>Designing</dt><dd><a href="/work/hydra/">Hydra, an Aave liquidation concept</a></dd></div>
+          </dl>
         </div>
       </div>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="container contact-inner">
-        <p class="eyebrow">06 / Contact</p>
+        <p class="eyebrow">05 / Contact</p>
         <h2 id="contact-title">Let's make the next<br /><em>system clearer.</em></h2>
         <address class="contact-links">
           <a href={`mailto:${contactEmail}`}>Email me <span aria-hidden="true">↗</span><span class="contact-email">{contactEmail}</span></a>
           <a href={linkedInUrl}>Connect on LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href={githubUrl}>Find me on GitHub <span aria-hidden="true">↗</span></a>
         </address>
         <section class="tip-panel" data-tip-panel aria-label="Optional ETH tip">
         <button class="tip-trigger" type="button" data-tip-drawer-toggle aria-controls="tip-drawer-body" aria-expanded="false" hidden><span>Fund the night shift</span><span class="tip-trigger-icon" aria-hidden="true">→</span></button>
@@ -317,6 +326,7 @@ const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
         <span>Find me</span>
         <a href={`mailto:${contactEmail}`}>Email</a>
         <a href={linkedInUrl}>LinkedIn</a>
+        <a href={githubUrl}>GitHub</a>
       </div>
       <a href="#top">Back to top ↑</a>
     </div>

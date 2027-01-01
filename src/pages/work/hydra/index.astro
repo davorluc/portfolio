@@ -1,0 +1,120 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import CaseMedia from '../../../components/CaseMedia.astro';
+import CaseMediaPowerReady from '../../../components/CaseMediaPowerReady.astro';
+
+const stages = [
+  { label: '01 / Rust monitor', title: 'Watch positions', description: 'Use new blocks and relevant Aave events to refresh position and price data and flag candidates by health factor.' },
+  { label: '02 / Off-chain simulation', title: 'Check the economics', description: 'Simulate against recent chain state. Skip candidates if the transaction would revert or the estimated proceeds don’t cover fees, gas, and slippage.' },
+  { label: '03 / Solidity executor', title: 'Execute atomically', description: 'If a candidate passes simulation, the proposed contract would borrow through a flash loan, liquidate, swap the collateral, and repay within one transaction.' },
+] as const;
+---
+
+<Layout
+  title="Hydra — Design study | Davor Lucic"
+  description="A concept for an Aave liquidation bot. The design separates Rust monitoring and simulation from a proposed Solidity executor. No bot has been deployed."
+>
+  <CaseMediaPowerReady />
+  <a class="skip-link" href="#main">Skip to design study</a>
+  <header class="container study-header">
+    <a class="study-identity" href="/">Davor Lucic <span>/ Work</span></a>
+    <a class="study-back" href="/#work">← Back to Work</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <CaseMedia poster="/media/hydra-storm-poster.webp" video="/media/hydra-storm-silent.mp4" width={960} height={540} />
+    <div class="container">
+    <section class="study-hero" aria-labelledby="study-title">
+      <div>
+        <p class="eyebrow">02 / Selected work · Design study</p>
+        <h1 id="study-title">Hydra</h1>
+        <p class="study-deck">A design for an Aave liquidation bot that checks whether a liquidation is worth attempting before it sends a transaction.</p>
+      </div>
+      <dl class="study-facts">
+        <div><dt>Stage</dt><dd>Concept only</dd></div>
+        <div><dt>Proposed stack</dt><dd>Aave · Rust · Solidity</dd></div>
+        <div><dt>First milestone</dt><dd>Read-only monitor</dd></div>
+      </dl>
+    </section>
+
+    <section class="study-section" aria-labelledby="problem-title">
+      <div><p class="eyebrow">01 / Context</p><h2 id="problem-title">When collateral falls short</h2></div>
+      <div class="study-body">
+        <p>On Aave, a position can become eligible for liquidation when its health factor drops below 1. A liquidator repays some of the debt and receives collateral in return, including a liquidation bonus.</p>
+        <p>I wanted to explore the gap between spotting an eligible position and knowing whether the liquidation is worth attempting. Even when the protocol allows it, fees and slippage can erase the bonus, or another liquidator can get there first.</p>
+      </div>
+    </section>
+
+    <figure class="study-flow" aria-labelledby="flow-title">
+      <figcaption id="flow-title"><span class="eyebrow">02 / Proposed architecture</span><strong>Monitor → Simulate → Execute</strong></figcaption>
+      <ol>
+        {stages.map((stage) => (
+          <li><p class="eyebrow">{stage.label}</p><h3>{stage.title}</h3><p>{stage.description}</p></li>
+        ))}
+      </ol>
+      <p class="study-flow-note">Design only. Neither the monitor nor the executor has been implemented.</p>
+    </figure>
+
+    <section class="study-section" aria-labelledby="decisions-title">
+      <div><p class="eyebrow">03 / Decisions</p><h2 id="decisions-title">Keep the search off-chain</h2></div>
+      <div class="study-body">
+        <p>The Rust service would watch positions and run simulations without sending transactions. Solidity would handle only the steps that need to succeed together. A flash loan would remove the need to hold the borrowed principal upfront, but the final swap would still need to cover repayment and fees.</p>
+        <p>The notes propose Flashbots for private submission later. That would reduce exposure in the public mempool, not guarantee inclusion or remove competition. I’d leave relay integration and self-hosted node infrastructure out of the first prototype.</p>
+      </div>
+    </section>
+
+    <section class="study-section" aria-labelledby="limits-title">
+      <div><p class="eyebrow">04 / Risks</p><h2 id="limits-title">A simulation can go stale</h2></div>
+      <div class="study-body">
+        <p>A borrower can repay, prices can move, or another liquidator can act between simulation and execution. Gas and swap costs can also wipe out the margin. The design calls for rechecking candidate transactions close to submission and skipping those without enough room for costs to change.</p>
+        <p>Atomic execution means failed steps revert together; it doesn’t mean a reverted transaction that gets included is free. Before any live execution, I’d test the contract on a fork for failed swaps, insufficient repayment, and positions that are no longer eligible.</p>
+      </div>
+    </section>
+
+    <section class="study-section" aria-labelledby="next-title">
+      <div><p class="eyebrow">05 / Next step</p><h2 id="next-title">Make the monitor work first</h2></div>
+      <div class="study-body">
+        <p>Start with one Aave market and a small set of positions. At a known block, compare the monitor’s health-factor calculations with Aave’s reported values and log why each candidate would be skipped. Only then move on to simulating the execution path on a fork.</p>
+        <p class="study-aside">Hydra is a technical design, not a working bot. There’s no deployment, live performance data, or profitability claim.</p>
+      </div>
+    </section>
+
+    <nav class="study-end" aria-label="Design study links">
+      <a class="study-back" href="/#work">← Back to Work</a>
+    </nav>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .study-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 1.5rem; border-bottom: 1px solid var(--rule); padding-block: 1.4rem; }
+  .study-identity { font-family: "Fraunces Variable", Georgia, serif; font-size: 1.45rem; text-decoration: none; }
+  .study-identity span, .study-back, .study-facts dt { font: 600 .76rem/1.5 "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .study-identity span { color: var(--ink-soft); }
+  .study-back { color: var(--ochre); text-underline-offset: .3em; }
+  .study-hero { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(14rem, .7fr); align-items: end; gap: clamp(2rem, 7vw, 9rem); padding-block: clamp(3.5rem, 6vw, 6rem); }
+  h1 { margin-top: 1.5rem; color: var(--ochre); font-size: clamp(4rem, 9vw, 8rem); line-height: .96; letter-spacing: -.06em; }
+  .study-deck { max-width: 38rem; margin-top: 1.5rem; font-size: clamp(1.3rem, 2.1vw, 1.8rem); line-height: 1.4; }
+  .study-facts { display: grid; gap: 1.1rem; margin: 0; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .study-facts dt { color: var(--ochre); }
+  .study-facts dd { margin: .2rem 0 0; }
+  .study-section { display: grid; grid-template-columns: minmax(10rem, .7fr) minmax(0, 1.5fr); gap: clamp(1.5rem, 6vw, 7rem); padding-block: clamp(3rem, 5vw, 5rem); border-top: 1px solid var(--rule); }
+  .study-section h2 { margin-top: 1rem; font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1.05; letter-spacing: -.045em; }
+  .study-body { max-width: 42rem; font-size: clamp(1.08rem, 1.4vw, 1.25rem); line-height: 1.7; }
+  .study-body p + p { margin-top: 1.4rem; }
+  .study-aside { border-left: 2px solid var(--ochre); padding-left: 1.2rem; color: var(--ink-soft); }
+  .study-flow { margin: 0 0 clamp(3rem, 6vw, 6rem); padding: clamp(1.25rem, 3vw, 3rem); background: #121a19; color: var(--chalk); box-shadow: inset 0 0 0 1px #46504c; }
+  .study-flow .eyebrow { color: #e2cba5; }
+  .study-flow figcaption { display: grid; gap: .5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #52605b; }
+  .study-flow figcaption strong { font: 400 clamp(1.6rem, 3vw, 2.8rem)/1.15 "Fraunces Variable", Georgia, serif; }
+  .study-flow ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 3rem); margin: 0; padding: 1.8rem 0; list-style: none; }
+  .study-flow h3 { margin-top: .6rem; font-size: 1.4rem; }
+  .study-flow li p:last-child { margin-top: .6rem; color: #d0d9d4; }
+  .study-flow-note { border-top: 1px solid #52605b; padding-top: 1rem; color: #c8d2ca; font-size: .85rem; }
+  .study-end { border-top: 1px solid var(--rule); padding-block: 2rem 5rem; }
+  @media (max-width: 720px) {
+    .study-hero, .study-section, .study-flow ol { grid-template-columns: 1fr; }
+    .study-flow ol { gap: 1.5rem; }
+    .study-flow li { border-left: 1px solid #52605b; padding-left: 1rem; }
+  }
+</style>

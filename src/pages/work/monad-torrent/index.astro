@@ -1,19 +1,14 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import CaseMedia from '../../../components/CaseMedia.astro';
+import CaseMediaPowerReady from '../../../components/CaseMediaPowerReady.astro';
 ---
 
 <Layout
   title="monad-torrent — Case study | Davor Lucic"
   description="A collaborative Haskell BitTorrent client: protocol flow, Davor Lucic's Brick interface work, and honest implementation limits."
 >
-  <script is:inline>
-    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      document.documentElement.classList.add('crt-secondary-ready');
-      document.documentElement.dataset.powerFallback = String(window.setTimeout(() => {
-        document.documentElement.classList.remove('crt-secondary-ready');
-      }, 5000));
-    }
-  </script>
+  <CaseMediaPowerReady />
   <a class="skip-link" href="#main">Skip to case study</a>
   <header class="case-header case-container">
     <a class="case-identity" href="/">Davor Lucic <span>/ Work</span></a>
@@ -21,19 +16,7 @@ import Layout from '../../../layouts/Layout.astro';
   </header>
 
   <main id="main" tabindex="-1">
-    <div class="case-media case-container">
-      <div class="case-media-shell">
-        <div class="case-media-frame">
-          <img src="/media/library-poster.webp" width="960" height="540" alt="" fetchpriority="high" />
-          <video muted playsinline loop preload="none" poster="/media/library-poster.webp" tabindex="-1" aria-hidden="true"></video>
-          <div class="case-media-shade" aria-hidden="true"></div>
-          <div class="case-media-scan" aria-hidden="true"></div>
-          <div class="case-media-glass" aria-hidden="true"></div>
-          <p class="case-media-status" role="status" aria-live="polite"></p>
-          <div class="crt-shutter" aria-hidden="true"><span class="crt-shutter-line"></span></div>
-        </div>
-      </div>
-    </div>
+    <CaseMedia poster="/media/library-poster.webp" video="/media/library-silent.mp4" width={960} height={540} />
     <div class="case-container">
       <section class="case-hero" aria-labelledby="case-title">
         <p class="case-index">01 / Selected work · Case study</p>
@@ -93,73 +76,6 @@ import Layout from '../../../layouts/Layout.astro';
       </nav>
     </div>
   </main>
-  <script>
-    import { startSecondaryPowerOn } from '../../../scripts/crt-secondary-power';
-
-    const media = document.querySelector<HTMLElement>('.case-media');
-    const frame = media?.querySelector<HTMLElement>('.case-media-frame');
-    const video = frame?.querySelector<HTMLVideoElement>('video');
-    const status = frame?.querySelector<HTMLElement>('.case-media-status');
-    if (media && frame && video && status) {
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      let inView = false;
-      let failed = false;
-      async function sync() {
-        if (reduced.matches) {
-          video!.pause();
-          if (video!.getAttribute('src')) {
-            video!.removeAttribute('src');
-            video!.load();
-          }
-          frame!.classList.remove('has-frame');
-          frame!.classList.add('is-paused');
-          status!.textContent = '';
-          return;
-        }
-        if (failed) {
-          frame!.classList.remove('has-frame');
-          status!.textContent = 'Video unavailable; concept still shown.';
-          return;
-        }
-        if (inView && !video!.getAttribute('src')) {
-          video!.src = '/media/library-silent.mp4';
-          video!.load();
-        }
-        if (inView && !document.hidden) {
-          frame!.classList.remove('is-paused');
-          try { await video!.play(); }
-          catch {
-            if (inView && !document.hidden && !reduced.matches && !failed) {
-              failed = true;
-              video!.pause();
-              frame!.classList.remove('has-frame');
-              status!.textContent = 'Video unavailable; concept still shown.';
-            }
-          }
-        } else {
-          video!.pause();
-          frame!.classList.add('is-paused');
-        }
-      }
-      video.addEventListener('playing', () => {
-        if (reduced.matches || document.hidden) { video.pause(); return; }
-        frame.classList.add('has-frame');
-        status.textContent = '';
-      });
-      video.addEventListener('error', () => {
-        if (reduced.matches) return;
-        failed = true;
-        frame.classList.remove('has-frame');
-        status.textContent = 'Video unavailable; concept still shown.';
-      });
-      reduced.addEventListener('change', () => { void sync(); });
-      document.addEventListener('visibilitychange', () => { void sync(); });
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; void sync(); }, { threshold: .05 }).observe(frame);
-      } else { inView = true; void sync(); }
-    }
-    if (frame) startSecondaryPowerOn([frame]);
-  </script>
 </Layout>
 
 <style>
@@ -171,27 +87,6 @@ import Layout from '../../../layouts/Layout.astro';
   .case-back, .case-index, .case-section-head > p, .case-flow figcaption span, .case-step, .case-flow-note, .case-facts span { font: 600 .76rem/1.5 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
   .case-back { color: var(--ochre); text-underline-offset: .3em; }
   .case-back:hover, .case-return:hover { text-decoration: underline; }
-  .case-media { margin-top: clamp(1.5rem, 3vw, 3rem); }
-  .case-media-shell { position: relative; }
-  .case-media-frame { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 32 / 7; max-height: 270px; border-radius: 14px; background: #121a19; box-shadow: 0 0 0 1px #302e2a; width: 100%; }
-  .case-media-frame img, .case-media-frame video, .case-media-shade, .case-media-scan, .case-media-glass { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .case-media-frame img, .case-media-frame video { display: block; object-fit: cover; object-position: center; }
-  .case-media-frame video { opacity: 0; }
-  .case-media-frame.has-frame video { opacity: 1; }
-  .case-media-shade { pointer-events: none; background: linear-gradient(0deg,rgba(8,12,11,.62),transparent 42%),radial-gradient(ellipse at center,transparent 43%,rgba(5,8,7,.47)); }
-  .case-media-scan { pointer-events: none; background: repeating-linear-gradient(to bottom,rgba(3,5,5,.20) 0 1px,transparent 1px 4px); animation: crt-scan-animation 1s infinite linear; }
-  .case-media-frame.is-paused .case-media-scan { animation-play-state: paused; }
-  .case-media-glass { pointer-events: none; border: 2px solid rgba(248,222,182,.16); border-radius: inherit; box-shadow: inset 2px 0 rgba(112,173,170,.22),inset -2px 0 rgba(168,66,61,.24),inset 0 0 32px rgba(2,5,5,.5); }
-  /* Only this case-study screen: static bowed mask and outline, with the original rounded bezel as fallback. */
-  @supports ((mask-image: linear-gradient(#000,#000)) or (-webkit-mask-image: linear-gradient(#000,#000))) {
-    .case-media-shell { --case-outer-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' preserveAspectRatio='none'%3E%3Cpath d='M28 38 Q500 -30 972 38 Q980 44 980 56 Q1016 300 980 544 Q980 556 972 562 Q500 630 28 562 Q20 556 20 544 Q-16 300 20 56 Q20 44 28 38Z' fill='%23fff'/%3E%3C/svg%3E"); }
-    .case-media-frame { border-radius: 0; box-shadow: none; mask: var(--case-outer-mask) center / 100% 100% no-repeat; -webkit-mask: var(--case-outer-mask) center / 100% 100% no-repeat; }
-    .case-media-shade { background: linear-gradient(0deg,rgba(8,12,11,.42),transparent 42%); }
-    .case-media-glass { border: 0; border-radius: 0; box-shadow: none; }
-    .case-media-shell::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' preserveAspectRatio='none'%3E%3Cpath d='M28 38 Q500 -30 972 38 Q980 44 980 56 Q1016 300 980 544 Q980 556 972 562 Q500 630 28 562 Q20 556 20 544 Q-16 300 20 56 Q20 44 28 38Z' fill='none' stroke='%23050808' stroke-opacity='.28' stroke-width='8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M28 38 Q500 -30 972 38 Q980 44 980 56 Q1016 300 980 544 Q980 556 972 562 Q500 630 28 562 Q20 556 20 544 Q-16 300 20 56 Q20 44 28 38Z' fill='none' stroke='%23e2c9a5' stroke-opacity='.38' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-  }
-  .case-media-status { position: absolute; z-index: 2; bottom: 1rem; left: 1rem; max-width: calc(100% - 2rem); padding: .35rem .55rem; background: rgba(8,12,11,.94); color: var(--chalk); font-size: .84rem; }
-  .case-media-status:empty { display: none; }
   .case-hero { padding: clamp(3.5rem, 5vw, 6rem) 0 clamp(4.5rem, 8vw, 8rem); }
   .case-index { margin-bottom: 2rem; color: var(--ochre); }
   .case-hero-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(16rem, .7fr); gap: clamp(3rem, 7vw, 9rem); align-items: end; }
@@ -234,7 +129,6 @@ import Layout from '../../../layouts/Layout.astro';
   @media (max-width: 600px) {
     .case-container { width: min(100% - 2.5rem, 1280px); }
     .case-header { flex-wrap: wrap; padding-block: 1.2rem; }
-    .case-media-frame { aspect-ratio: 16 / 5; }
     .case-hero { padding-block: 4rem; }
     .case-section { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 3.5rem; }
     .case-flow { margin-inline: -1rem; padding: 1.5rem 1rem; }
@@ -243,8 +137,5 @@ import Layout from '../../../layouts/Layout.astro';
     .case-flow h3 { margin-top: .4rem; }
     .case-flow li p { margin-top: .4rem; }
     .case-end { display: grid; justify-content: start; padding-bottom: 5rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .case-media-scan { animation: none; transform: none; }
   }
 </style>

@@ -1,0 +1,9 @@
+<!-- Arm the CRT shutter before the case-study markup can paint. -->
+<script is:inline>
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    document.documentElement.classList.add('crt-secondary-ready');
+    document.documentElement.dataset.powerFallback = String(window.setTimeout(() => {
+      document.documentElement.classList.remove('crt-secondary-ready');
+    }, 5000));
+  }
+</script>
