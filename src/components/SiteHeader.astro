@@ -1,0 +1,12 @@
+---
+const home = Astro.url.pathname === '/' ? '' : '/';
+---
+<header class="crt-header crt-inner" id="top">
+  <a class="wordmark" href={home || '#top'} aria-label={home ? 'Davor Lucic, home' : 'Davor Lucic, back to top'}>Davor Lucic</a>
+  <nav aria-label="Primary navigation">
+    <a href={`${home}#work`}>Work</a>
+    <a href={`${home}#approach`}>Approach</a>
+    <a href={`${home}#about`}>About</a>
+    <a href={`${home}#contact`}>Contact</a>
+  </nav>
+</header>

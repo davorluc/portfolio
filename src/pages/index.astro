@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { contactEmail, linkedInUrl, githubUrl } from '../contact';
 import { TIP_RECIPIENT } from '../scripts/base-tip';
 
 const projects = [
@@ -22,10 +25,6 @@ const projects = [
     caseUrl: '/work/hydra/', caseLabel: 'Explore concept',
   },
 ] as const;
-
-const contactEmail = 'd.lucic4@hotmail.com';
-const linkedInUrl = 'https://www.linkedin.com/in/davor-lucic-467236267/';
-const githubUrl = 'https://github.com/davorluc';
 ---
 
 <Layout
@@ -44,15 +43,7 @@ const githubUrl = 'https://github.com/davorluc';
     }
   </script>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="crt-header crt-inner" id="top">
-    <a class="wordmark" href="#top" aria-label=" Davor Lucic, back to top">Davor Lucic</a>
-    <nav aria-label="Primary navigation">
-      <a href="#work">Work</a>
-      <a href="#approach">Approach</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+  <SiteHeader />
   <main id="main" tabindex="-1">
     <section class="crt-screen" aria-labelledby="hero-title">
       <div class="crt-backdrop" aria-hidden="true">
@@ -319,18 +310,7 @@ const githubUrl = 'https://github.com/davorluc';
       </div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span class="footer-identity"> Davor Lucic / Portfolio</span>
-      <div class="footer-socials">
-        <span>Find me</span>
-        <a href={`mailto:${contactEmail}`}>Email</a>
-        <a href={linkedInUrl}>LinkedIn</a>
-        <a href={githubUrl}>GitHub</a>
-      </div>
-      <a href="#top">Back to top ↑</a>
-    </div>
-  </footer>
+  <SiteFooter />
   <div class="transmission-descent">
     <p class="terminal-line">End of transmission<span class="terminal-cursor" aria-hidden="true"></span></p>
   </div>

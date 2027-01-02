@@ -1,36 +1,69 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 ---
 
 <Layout title="Page not found — Davor Lucic" description="This page could not be found. Return to the portfolio or browse selected work.">
-  <header class="crt-header crt-inner">
-    <a class="wordmark" href="/">Davor Lucic</a>
-  </header>
-  <main>
-    <section class="crt-screen" aria-labelledby="error-title">
-      <div class="crt-backdrop" aria-hidden="true">
-        <img src="/media/dunes-poster.webp" width="1280" height="720" alt="" fetchpriority="high" />
+  <a class="skip-link" href="#main">Skip to content</a>
+  <SiteHeader />
+  <main id="main" tabindex="-1">
+    <section class="project-screen" aria-labelledby="error-title">
+      <div class="project-media" aria-hidden="true">
+        <div class="project-backdrop"></div>
+        <div class="project-scrim"></div>
       </div>
-      <div class="crt-scrim" aria-hidden="true"></div>
-      <div class="crt-scan" aria-hidden="true"></div>
-      <div class="crt-glass" aria-hidden="true"></div>
-      <div class="crt-edge" aria-hidden="true"></div>
-      <div class="crt-hero crt-inner">
-        <div class="crt-copy">
-          <p class="crt-eyebrow">Error 404 / No signal</p>
-          <h1 id="error-title">Page not found.</h1>
-          <p class="crt-pending">This link may be out of date, or the address may have been mistyped.</p>
-          <div class="recovery-links">
-            <a class="crt-cta" href="/">Back to home</a>
-            <a class="work-link" href="/#work">Browse selected work <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
+      <div class="project-scan" aria-hidden="true"></div>
+      <div class="project-glass" aria-hidden="true"></div>
+      <div class="project-copy">
+        <p class="project-kicker">Error 404 / No signal</p>
+        <h1 id="error-title">Page not found.</h1>
+        <nav class="recovery-links" aria-label="Return to portfolio">
+          <a class="project-link" href="/">Back to home <span aria-hidden="true">↗</span></a>
+          <a class="work-link" href="/#work">Browse selected work <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
     </section>
   </main>
+  <SiteFooter />
 </Layout>
 
 <style>
+  :global(body:has(.recovery-links)) { min-height: 100svh; display: flex; flex-direction: column; }
+  :global(body:has(.recovery-links) .site-footer) { flex: 1; }
+  main { width: min(calc(100% - 2rem), 70rem); margin: 1rem auto; }
+  @media (min-width: 601px) {
+    :global(.crt-header) { top: 1.5rem; width: min(calc(100% - 2rem), 70rem); padding-inline: min(6vw, 4.2rem); border: 0; text-shadow: 0 1px 4px #000, var(--crt-glow); }
+    :global(.crt-header)::after { inset-inline: min(6vw, 4.2rem); border-color: rgba(246,241,232,.4); }
+  }
+  /* Keep the links over the picture, even on narrow screens. */
+  .project-screen:not(.is-interactive) :is(.project-media, .project-scan, .project-glass) { height: 100%; }
+  .project-screen:not(.is-interactive) .project-copy {
+    margin-top: 0;
+    background: linear-gradient(0deg, #0e1211, transparent 66%);
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: start;
+    min-height: clamp(24rem, 60svh, 34rem);
+    padding: 9rem 6% max(2rem, 5%);
+  }
+  @media (max-width: 600px) {
+    .project-screen:not(.is-interactive) .project-copy { min-height: 22rem; padding-top: 6rem; }
+  }
+  .project-kicker { font-size: clamp(.75rem, 1.3vw, 1rem); text-shadow: 0 1px 3px #000, 0 0 5px #000, var(--crt-glow); }
+  h1 { margin-top: .3rem; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.08; letter-spacing: -.045em; }
+  .project-backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0 -407px -209px 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='snow' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='2 0 0 0 -.67 2 0 0 0 -.67 2 0 0 0 -.67 0 0 0 0 1'/%3E%3C/filter%3E%3Cpath filter='url(%23snow)' d='M0 0h256v256H0z'/%3E%3C/svg%3E") repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .project-backdrop::before { animation: snow .65s steps(11) infinite; }
+  }
+  @keyframes snow { to { transform: translate(-407px, -209px); } }
+
   .recovery-links {
     display: flex;
     flex-wrap: wrap;
@@ -39,7 +72,8 @@ import Layout from '../layouts/Layout.astro';
     margin-top: 1.75rem;
   }
 
-  .recovery-links .crt-cta { margin-top: 0; }
+  .project-link { margin-top: 0; }
+  .recovery-links a:focus-visible { outline-color: currentColor; }
 
   .work-link {
     display: inline-flex;
